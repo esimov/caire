@@ -394,5 +394,6 @@ func walkDir(
 			return nil
 		})
 	}()
+
 	return pathChan, errChan
 }

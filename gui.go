@@ -241,7 +241,7 @@ func (g *Gui) Run() error {
 		select {
 		case res := <-g.process.worker:
 			if res.done {
-				w.Option(app.Title("CAIRE - Success!"))
+				w.Option(app.Title("CAIRE - Done"))
 				g.process.isDone = true
 				break
 			}
@@ -405,6 +405,7 @@ func (g *Gui) draw() {
 						y := float32(seam.Y)
 
 						if g.proc.vRes {
+							// Rotate the seam when the image is resized vertically.
 							x, y = imageWidth-1-y, x
 						}
 

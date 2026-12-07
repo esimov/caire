@@ -377,6 +377,7 @@ func (c *Carver) RemoveSeam(img *image.NRGBA, seams []Seam, debug bool) *image.N
 		sx := min(max(seam.X, 0), width-1)
 		src := img.Pix[y*img.Stride : y*img.Stride+width*4]
 		row := dst.Pix[y*dst.Stride : y*dst.Stride+(width-1)*4]
+
 		copy(row, src[:sx*4])
 		copy(row[sx*4:], src[(sx+1)*4:])
 	}
