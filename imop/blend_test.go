@@ -99,7 +99,7 @@ func TestBlend_Modes(t *testing.T) {
 	draw.Draw(backdrop, rect, &image.Uniform{orangeBack}, image.Point{}, draw.Src)
 	op.Draw(bmp, source, backdrop, blend)
 
-	expected = []uint8{232, 19, 23, 255}
+	expected = []uint8{251, 67, 9, 255}
 	assert.EqualValues(expected, bmp.Img.Pix)
 
 	// HardLight
@@ -108,7 +108,7 @@ func TestBlend_Modes(t *testing.T) {
 	draw.Draw(backdrop, rect, &image.Uniform{orangeBack}, image.Point{}, draw.Src)
 	op.Draw(bmp, source, backdrop, blend)
 
-	expected = []uint8{251, 67, 9, 255}
+	expected = []uint8{253, 18, 8, 255}
 	assert.EqualValues(expected, bmp.Img.Pix)
 
 	// ColorDodge
@@ -146,6 +146,34 @@ func TestBlend_Modes(t *testing.T) {
 
 	expected = []uint8{44, 122, 73, 255}
 	assert.EqualValues(expected, bmp.Img.Pix)
+}
+
+func TestBlend_LightModes(t *testing.T) {
+	assert := assert.New(t)
+
+	op := InitOp()
+	op.Set(SrcOver)
+	blend := NewBlend()
+
+	rect := image.Rect(0, 0, 1, 1)
+	bmp := NewBitmap(rect)
+	source := image.NewNRGBA(rect)
+	backdrop := image.NewNRGBA(rect)
+	draw.Draw(source, rect, &image.Uniform{color.RGBA{R: 200, G: 100, B: 30, A: 255}}, image.Point{}, draw.Src)
+	draw.Draw(backdrop, rect, &image.Uniform{color.RGBA{R: 60, G: 180, B: 120, A: 255}}, image.Point{}, draw.Src)
+
+	// With these colors, each mode gives another result.
+	blend.Set(Overlay)
+	op.Draw(bmp, source, backdrop, blend)
+	assert.EqualValues([]uint8{94, 163, 28, 255}, bmp.Img.Pix)
+
+	blend.Set(SoftLight)
+	op.Draw(bmp, source, backdrop, blend)
+	assert.EqualValues([]uint8{96, 168, 71, 255}, bmp.Img.Pix)
+
+	blend.Set(HardLight)
+	op.Draw(bmp, source, backdrop, blend)
+	assert.EqualValues([]uint8{170, 141, 28, 255}, bmp.Img.Pix)
 }
 
 func TestBlend_NonSeparableModes(t *testing.T) {

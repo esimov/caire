@@ -173,3 +173,26 @@ func (bl *Blend) AlphaCompose(
 		(sourceAlpha / compositeAlpha *
 			math.Round((1-backdropAlpha)*sourceColor+backdropAlpha*compositeColor))
 }
+
+// hardLight multiplies or screens the colors, depending on the source color.
+// See: https://www.w3.org/TR/compositing-1/#blendinghardlight
+func hardLight(source, backdrop float64) float64 {
+	if source <= 0.5 {
+		return 2 * source * backdrop
+	}
+	return 1 - 2*(1-source)*(1-backdrop)
+}
+
+// softLight darkens or lightens the backdrop, depending on the source color.
+// See: https://www.w3.org/TR/compositing-1/#blendingsoftlight
+func softLight(source, backdrop float64) float64 {
+	if source <= 0.5 {
+		return backdrop - (1-2*source)*backdrop*(1-backdrop)
+	}
+
+	d := math.Sqrt(backdrop)
+	if backdrop <= 0.25 {
+		d = ((16*backdrop-12)*backdrop + 4) * backdrop
+	}
+	return backdrop + (2*source-1)*(d-backdrop)
+}
