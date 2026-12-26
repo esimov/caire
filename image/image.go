@@ -11,13 +11,15 @@ import (
 	"os"
 	"strings"
 
+	"github.com/disintegration/imaging"
 	"github.com/esimov/caire/common"
 	"golang.org/x/image/webp"
 )
 
-// Decode decodes an image file to type image.Image
+// Decode decodes an image file to type image.Image.
+// A JPEG photo is turned the way its EXIF orientation tag says, because the tag gets lost on encoding.
 func Decode(r io.Reader) (image.Image, error) {
-	img, _, err := image.Decode(r)
+	img, err := imaging.Decode(r, imaging.AutoOrientation(true))
 	if err != nil {
 		// Fallback to webp decoder in case of standard image decoding failure.
 		if img, err = webp.Decode(r); err != nil {
