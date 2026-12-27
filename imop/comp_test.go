@@ -206,3 +206,36 @@ func TestComp_Ops(t *testing.T) {
 	assert.EqualValues(bottomLeft, cyan)
 	assert.EqualValues(center, magenta)
 }
+
+func TestComp_Translucent(t *testing.T) {
+	// Red covers one third of the pixel, blue covers two thirds.
+	// For SrcOver this gives 3/9 red, 4/9 blue, and 7/9 opacity.
+	rect := image.Rect(0, 0, 1, 1)
+	src, dst := image.NewNRGBA(rect), image.NewNRGBA(rect)
+	src.SetNRGBA(0, 0, color.NRGBA{R: 255, A: 85})
+	dst.SetNRGBA(0, 0, color.NRGBA{B: 255, A: 170})
+	bmp := NewBitmap(rect)
+	op := InitOp()
+
+	for _, tc := range []struct {
+		mode CompType
+		want color.NRGBA
+	}{
+		{Clear, color.NRGBA{}},
+		{Copy, color.NRGBA{R: 255, A: 85}},
+		{Dst, color.NRGBA{B: 255, A: 170}},
+		{SrcOver, color.NRGBA{R: 109, B: 146, A: 198}},
+		{DstOver, color.NRGBA{R: 36, B: 219, A: 198}},
+		{SrcIn, color.NRGBA{R: 255, A: 57}},
+		{DstIn, color.NRGBA{B: 255, A: 57}},
+		{SrcOut, color.NRGBA{R: 255, A: 28}},
+		{DstOut, color.NRGBA{B: 255, A: 113}},
+		{SrcAtop, color.NRGBA{R: 85, B: 170, A: 170}},
+		{DstAtop, color.NRGBA{R: 85, B: 170, A: 85}},
+		{Xor, color.NRGBA{R: 51, B: 204, A: 142}},
+	} {
+		assert.NoError(t, op.Set(tc.mode))
+		op.Draw(bmp, src, dst, nil)
+		assert.Equal(t, tc.want, bmp.Img.NRGBAAt(0, 0), "operator %d", tc.mode)
+	}
+}
