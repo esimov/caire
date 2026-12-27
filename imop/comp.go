@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 
 	"github.com/esimov/caire/common"
 )
@@ -364,4 +365,27 @@ func (op *Composite) Draw(bitmap *Bitmap, src, dst *image.NRGBA, blend *Blend) {
 			}
 		}
 	}
+}
+
+// hardLight multiplies or screens the colors, depending on the source color.
+// See: https://www.w3.org/TR/compositing-1/#blendinghardlight
+func hardLight(source, backdrop float64) float64 {
+	if source <= 0.5 {
+		return 2 * source * backdrop
+	}
+	return 1 - 2*(1-source)*(1-backdrop)
+}
+
+// softLight darkens or lightens the backdrop, depending on the source color.
+// See: https://www.w3.org/TR/compositing-1/#blendingsoftlight
+func softLight(source, backdrop float64) float64 {
+	if source <= 0.5 {
+		return backdrop - (1-2*source)*backdrop*(1-backdrop)
+	}
+
+	d := math.Sqrt(backdrop)
+	if backdrop <= 0.25 {
+		d = ((16*backdrop-12)*backdrop + 4) * backdrop
+	}
+	return backdrop + (2*source-1)*(d-backdrop)
 }
