@@ -13,7 +13,6 @@ package imop
 import (
 	"fmt"
 	"math"
-	"sort"
 
 	"github.com/esimov/caire/common"
 )
@@ -121,42 +120,21 @@ func (bl *Blend) Sat(rgb Color) float64 {
 	return common.Max(rgb.R, rgb.G, rgb.B) - common.Min(rgb.R, rgb.G, rgb.B)
 }
 
-// channel is a key/value struct pair used for sorting the color channels
-// based on the color components having the minimum, middle, and maximum
-// values upon entry to the function.
-// The key component holds the channel name and val is the value it has.
-type channel struct {
-	key string
-	val float64
-}
-
+// SetSat scales the RGB channels so the minimum is zero and the maximum is s.
 func (bl *Blend) SetSat(rgb Color, s float64) Color {
-	color := map[string]float64{
-		"R": rgb.R,
-		"G": rgb.G,
-		"B": rgb.B,
+	lo := min(rgb.R, rgb.G, rgb.B)
+	hi := max(rgb.R, rgb.G, rgb.B)
+	if hi == lo {
+		return Color{}
 	}
-	channels := make([]channel, 0, 3)
-	for k, v := range color {
-		channels = append(channels, channel{k, v})
-	}
-	// Sort the color channels based on their values.
-	sort.Slice(channels, func(i, j int) bool { return channels[i].val < channels[j].val })
-	minChan, midChan, maxChan := channels[0].key, channels[1].key, channels[2].key
 
-	if color[maxChan] > color[minChan] {
-		color[midChan] = (((color[midChan] - color[minChan]) * s) / (color[maxChan] - color[minChan]))
-		color[maxChan] = s
-	} else {
-		color[midChan], color[maxChan] = 0, 0
+	scale := func(v float64) float64 {
+		if v == hi {
+			return s
+		}
+		return (v - lo) * s / (hi - lo)
 	}
-	color[minChan] = 0
-
-	return Color{
-		R: color["R"],
-		G: color["G"],
-		B: color["B"],
-	}
+	return Color{R: scale(rgb.R), G: scale(rgb.G), B: scale(rgb.B)}
 }
 
 // Applies the alpha blending formula for a blend operation.
