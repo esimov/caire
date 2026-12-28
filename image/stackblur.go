@@ -88,9 +88,7 @@ func process(dst *image.NRGBA, src image.Image, radius uint32) {
 		for dstY := 0; dstY < dstH; dstY++ {
 			di := src0.PixOffset(0, dstY)
 			si := src0.PixOffset(srcMinX, srcMinY+dstY)
-			for dstX := 0; dstX < dstW; dstX++ {
-				copy(dst.Pix[di:di+rowSize], src0.Pix[si:si+rowSize])
-			}
+			copy(dst.Pix[di:di+rowSize], src0.Pix[si:si+rowSize])
 		}
 	case *image.YCbCr:
 		for dstY := 0; dstY < dstH; dstY++ {
