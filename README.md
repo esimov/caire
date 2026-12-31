@@ -78,7 +78,7 @@ The following flags are supported:
 | `faceDetect` | bool | Activate face detection | false
 | `textDetect` | bool | Activate text detection | false
 | `textDetInterval` | int | The number of cycles after the text detector should be re-activated | 1
-| `cannyHigh` | float | Canny edge detector high threshold  | 300
+| `cannyHigh` | float | Canny edge detector high threshold  | 120
 | `cannyLow` | float | Canny edge detector low threshold  | 50
 | `gaussian` | float | Gaussian sigma for text detection  | 1.5
 | `angle` | float | Face rotation angle | 0
