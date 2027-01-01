@@ -39,6 +39,24 @@ func TestBlend_Basic(t *testing.T) {
 	assert.Equal(Color{R: 0, G: 0, B: 0}, sat)
 }
 
+func TestBlend_SetSat(t *testing.T) {
+	blend := NewBlend()
+	assert.Equal(t, Color{}, blend.SetSat(Color{0.5, 0.5, 0.5}, 0.75))
+	assert.Equal(t, Color{0, 0.25, 0.5}, blend.SetSat(Color{0.25, 0.5, 0.75}, 0.5))
+	assert.Equal(t, Color{0.5, 0, 0.25}, blend.SetSat(Color{0.75, 0.25, 0.5}, 0.5))
+	assert.Equal(t, Color{0, 0.7, 0.7}, blend.SetSat(Color{0, 0.8, 0.8}, 0.7))
+	assert.Equal(t, Color{0, 0.7, 0}, blend.SetSat(Color{0.2, 0.8, 0.2}, 0.7))
+}
+
+func BenchmarkBlend_SetSat(b *testing.B) {
+	blend := NewBlend()
+	rgb := Color{0.2, 0.8, 0.5}
+	b.ReportAllocs()
+	for b.Loop() {
+		blend.SetSat(rgb, 0.7)
+	}
+}
+
 func TestBlend_Modes(t *testing.T) {
 	// Note: all the expected values are taken by using as reference the results
 	// obtained in Photoshop by overlapping two layers and applying the blend mode.
