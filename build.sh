@@ -34,6 +34,7 @@ package() {
 if [ "$1" == "package" ]; then
 	rm -rf packages/
 	package "Windows" "windows" "amd64"
+	package "Windows" "windows" "arm64"
 	package "Mac" "darwin" "amd64"
 	package "Linux" "linux" "amd64"
 	package "FreeBSD" "freebsd" "amd64"
