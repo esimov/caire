@@ -158,7 +158,9 @@ func (c *Carver) ComputeSeams(p *Processor, img *image.NRGBA) (*image.NRGBA, err
 				face.Row+scale,
 			)
 			draw.Draw(sobel, rect, &image.Uniform{color.White}, image.Point{}, draw.Src)
-			draw.Draw(p.DebugMask, rect, &image.Uniform{color.White}, image.Point{}, draw.Src)
+			if p.DebugMask != nil {
+				draw.Draw(p.DebugMask, rect, &image.Uniform{color.White}, image.Point{}, draw.Src)
+			}
 		}
 	}
 
@@ -185,7 +187,9 @@ func (c *Carver) ComputeSeams(p *Processor, img *image.NRGBA) (*image.NRGBA, err
 
 			for _, region := range regions {
 				draw.Draw(sobel, region, &image.Uniform{color.White}, image.Point{}, draw.Src)
-				draw.Draw(p.DebugMask, region, &image.Uniform{color.White}, image.Point{}, draw.Src)
+				if p.DebugMask != nil {
+					draw.Draw(p.DebugMask, region, &image.Uniform{color.White}, image.Point{}, draw.Src)
+				}
 			}
 		}
 

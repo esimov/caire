@@ -11,6 +11,7 @@ import (
 
 	"github.com/esimov/caire/common"
 	cimage "github.com/esimov/caire/image"
+	"github.com/esimov/caire/textdetector"
 	pigo "github.com/esimov/pigo/pkg"
 	"github.com/stretchr/testify/assert"
 )
@@ -600,4 +601,104 @@ func TestCarver_SobelShouldDetectEdgesInEveryColorChannel(t *testing.T) {
 		energy += int(sobel.Pix[i])
 	}
 	assert.NotZero(t, energy)
+}
+
+func TestCarver_ComputeSeamsWithFaceDetectWithoutDebug(t *testing.T) {
+	f, err := os.Open(filepath.Join("./testdata", "sample.jpg"))
+	assert.NoError(t, err)
+	defer f.Close()
+
+	src, _, err := image.Decode(f)
+	assert.NoError(t, err)
+	img := cimage.ImgToNRGBA(src)
+	dx, dy := img.Bounds().Dx(), img.Bounds().Dy()
+
+	// Reset package-level detector counters so face detection runs reliably.
+	prevAttempts := faceDetAttempts
+	prevDetected := isFaceDetected
+	defer func() {
+		faceDetAttempts = prevAttempts
+		isFaceDetected = prevDetected
+	}()
+	faceDetAttempts = 0
+	isFaceDetected = false
+
+	proc := &Processor{
+		NewWidth:       dx - 1,
+		NewHeight:      dy,
+		BlurRadius:     1,
+		SobelThreshold: 4,
+		Debug:          false,
+		FaceDetect:     true,
+		FaceDetector:   pigo.UnpackCascade(),
+	}
+
+	c := NewCarver(dx, dy)
+	assert.NotPanics(t, func() {
+		_, err = c.ComputeSeams(proc, img)
+	})
+	assert.NoError(t, err)
+	assert.True(t, isFaceDetected)
+	assert.Nil(t, proc.DebugMask)
+}
+
+func TestCarver_ComputeSeamsWithTextDetectWithoutDebug(t *testing.T) {
+	const width, height = 140, 60
+	img := image.NewNRGBA(image.Rect(0, 0, width, height))
+	draw.Draw(img, img.Bounds(), &image.Uniform{color.White}, image.Point{}, draw.Src)
+	black := color.NRGBA{A: 255}
+	// Simulate "UUU" strokes matching textdetector/swt_test.go so SWT detects a region.
+	for _, offset := range []int{10, 50, 90} {
+		for y := 10; y < 42; y++ {
+			for x := offset; x < offset+4; x++ {
+				img.SetNRGBA(x, y, black)
+			}
+			for x := offset + 16; x < offset+20; x++ {
+				img.SetNRGBA(x, y, black)
+			}
+		}
+		for y := 38; y < 45; y++ {
+			for x := offset; x < offset+20; x++ {
+				img.SetNRGBA(x, y, black)
+			}
+		}
+	}
+
+	prevAttempts := textDetAttempts
+	prevIter := textDetIteration
+	prevDetected := isTextDetected
+	defer func() {
+		textDetAttempts = prevAttempts
+		textDetIteration = prevIter
+		isTextDetected = prevDetected
+	}()
+	textDetAttempts = 0
+	textDetIteration = 0
+	isTextDetected = false
+
+	canny, err := textdetector.NewCannyDetector(width, height, textdetector.WithDefaultOptions(textdetector.CannyDetector{
+		GaussianSigma: 1.0,
+		LowThreshold:  30,
+		HighThreshold: 80,
+	}))
+	assert.NoError(t, err)
+	proc := &Processor{
+		NewWidth:        width - 1,
+		NewHeight:       height,
+		BlurRadius:      1,
+		SobelThreshold:  4,
+		Debug:           false,
+		TextDetect:      true,
+		TextDetInterval: 1,
+		EdgeDetector:    canny,
+		TextDetector:    textdetector.NewSWT(canny, textdetector.DefaultOptions()),
+	}
+
+	c := NewCarver(width, height)
+	assert.NotPanics(t, func() {
+		_, err = c.ComputeSeams(proc, img)
+	})
+	assert.NoError(t, err)
+	assert.True(t, isTextDetected)
+	assert.Nil(t, proc.DebugMask)
 }
